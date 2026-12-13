@@ -46,7 +46,7 @@ src/
     wedding.ts               // ceremony start (3pm WAT, 19 Dec 2026) and date label
     story.ts                 // Our Story entries ({ heading, body })
     orderOfService.ts        // order of service items, with the two hymns
-    gift.ts                  // Support us bank details (placeholders)
+    gift.ts                  // Support us bank details
   hooks/
     useActiveSection.ts      // which section is being read (scroll position; last section at page bottom)
   components/
@@ -249,7 +249,7 @@ Not included: venue details, RSVP or any other copy.
 - **Heading:** "With Grateful Hearts" (Parisienne, burgundy). The nav label stays "Support us" (the section uses `ownHeading`).
 - **Message** (Cormorant Garamond, olive): "Celebrating with you means the world to us. If you would like to contribute towards the beginning of our forever, we would be incredibly grateful."
 - **Divider** below the message (§4).
-- **"A Gift of Love" card:** white, subtle blush border, rounded, soft shadow that deepens on hover, small gift icon. Shows Account Name, Bank and Account Number, **all placeholders** until the real details arrive (blocker 11): "Account Holder Name", "Bank Name", "0000000000". The account number is large, bold and burgundy.
+- **"A Gift of Love" card:** white, subtle blush border, rounded, soft shadow that deepens on hover, small gift icon. Shows the real details (supplied 2026-12-13): Account Name **Chitom Ani**, Bank **Guarantee Trust Bank (GT Bank)**, Account Number **0665971676**. The account number is large, bold and burgundy.
 - **Copy button:** copies the account number and shows "Copied!" for 2 seconds; the result is announced to screen readers. Falls back to a hidden-text copy, then "Copy failed".
 - **Sign-off:** *With love and appreciation,* then **Chitom & Ihendu** (burgundy).
 - Details live in `src/config/gift.ts`. They're public by design; no secrets in client code.
@@ -271,7 +271,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | M4 | Order Of Service (§9.4) | Done | `feat: implement order of service page` | Includes removing the Hymns section |
 | M5 | ~~Hymns~~ | Removed | — | Merged into M4 |
 | M6 | Well wishes (§9.6) | To do | `feat: implement well wishes page` | Awaiting requirements; decide backend needs first |
-| M7 | Support us (§9.7) | Done | `feat: implement support us page` | Placeholder bank details (blocker 11) |
+| M7 | Support us (§9.7) | Done | `feat: implement support us page` | Real bank details added 2026-12-13 |
 | M8 | Gallery (§9.8) | To do | `feat: implement gallery page` | Needs the GuestDrop URL (blocker 6) |
 | M9 | Polish: integration, responsive and performance fixes | To do | `fix: polish wedding site for production` | After all pages; real content and optimized images in place; Lighthouse run recorded |
 | M10 | Deployment configuration (if needed) | To do | `chore: configure static site deployment` | After M9 and hosting/domain confirmation |
@@ -296,7 +296,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | 8 | Domain and Cloudflare Pages hosting confirmation | M10 | Open |
 | 9 | Wedding date, start time, time zone, after-the-moment text | — | Resolved 2026-12-06 |
 | 10 | Real Our Story text to replace the lorem ipsum | — | Resolved 2026-12-13 |
-| 11 | **Real bank details** to replace the placeholders in `config/gift.ts` | Before launch | Open |
+| 11 | Real bank details to replace the placeholders | — | Resolved 2026-12-13 |
 
 ## 13. Progress log
 
@@ -314,5 +314,6 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-06 | M7 | `ownHeading` option; `config/gift.ts`; Support us with ornament, card and copy button | Clipboard contents and "Copied!" feedback verified |
 | 2026-12-06 | Docs | `plan.md` merged into this document, which is now the single source of truth | |
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
+| 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
 
 **Next:** M3 Wedding Program, M6 Well wishes or M8 Gallery, once requirements are agreed.
