@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import FlowerIcon from "@/components/FlowerIcon";
+import Divider from "@/components/Divider";
 import { giftAccount } from "@/config/gift";
 
 /** Support us (setup.md §9.7). Renders its own heading (ownHeading in config/sections.ts). */
@@ -113,17 +113,6 @@ function CopyButton({ text, className = "" }: { text: string; className?: string
         {copied ? "Account number copied to clipboard" : status === "failed" ? "Couldn't copy the account number" : ""}
       </span>
     </>
-  );
-}
-
-/** Thin line, small flower, thin line. */
-function Divider({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={`flex items-center justify-center gap-3 ${className}`}>
-      <span className="h-px w-16 bg-blush" />
-      <FlowerIcon className="size-4 text-burgundy/60" />
-      <span className="h-px w-16 bg-blush" />
-    </div>
   );
 }
 

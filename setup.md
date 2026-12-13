@@ -29,8 +29,8 @@ A beautiful, fast, responsive single-page wedding website built on the existing 
 | Path alias | `@/` → `src/` |
 | Routing | None. One scrolling page with anchor deep links; the template's `react-router-dom` and pages were removed |
 | Backend | None. No database, payment gateway or server code |
-| Hosting | Intended: Cloudflare Pages (static, from `dist/`). `public/_redirects` holds an SPA fallback (`/* /index.html 200`) |
-| Guest photos | GuestDrop (external), linked from Gallery (§8) |
+| Hosting | Intended: Cloudflare Pages (static, from `dist/`). The template's `public/_redirects` SPA fallback has since been removed; a single page with hash links doesn't need it, but a `/gallery` QR link would (blocker 7) |
+| Guest photos | GuestDrop official embed in the Gallery section (§8, §9.8). External script `https://guestdrop.app/embed.js`, loaded only when the Gallery nears the viewport. If a Content-Security-Policy is ever added, allow `https://guestdrop.app` in `script-src`, `frame-src` and `img-src` |
 | Git | Repository initialized by the owner; the owner commits (§2) |
 
 ### File structure
@@ -48,6 +48,7 @@ src/
     weddingProgram.ts        // wedding program items
     orderOfService.ts        // order of service items, with the two hymns
     gift.ts                  // Support us bank details
+    gallery.ts               // GuestDrop event ID, script and guest-page URLs; archive link for after the wedding
   hooks/
     useActiveSection.ts      // which section is being read (scroll position; last section at page bottom)
   components/
@@ -60,6 +61,8 @@ src/
     Countdown.tsx            // live countdown, then an ended message
     FlowerIcon.tsx           // burgundy five-petal flower (bullets, dividers)
     FlowerListItem.tsx       // flower-bulleted list item (Wedding Program, Order Of Service)
+    Divider.tsx              // blush line + flower + blush line (Support us, Gallery)
+    GuestDropEmbed.tsx       // lazy-loaded GuestDrop embed with fallback link
     Placeholder.tsx          // clearly marked stand-in for unagreed content
   sections/                  // one file per page
     Welcome.tsx  OurStory.tsx  WeddingProgram.tsx  OrderOfService.tsx
@@ -94,7 +97,7 @@ Tokens are defined once in `src/index.css`; don't hard-code colours in component
 Elegant, romantic, editorial. The wedding photography is the main visual element. Consistent spacing, typography, colours and transitions across all pages. Shared decorative pieces:
 
 - **Flower icon** (`FlowerIcon`): a simple burgundy five-petal flower. Used in dividers and, via `FlowerListItem`, as the bullet for every item in the Wedding Program and Order Of Service lists (bold Raleway item titles).
-- **Divider:** thin blush lines either side of a small flower.
+- **Divider** (`Divider`): thin blush lines either side of a small flower. Used in Support us and Gallery.
 - Animations are subtle (fades, gentle hover changes) and respect `prefers-reduced-motion`.
 
 ## 5. Site structure and navigation
@@ -185,9 +188,9 @@ The split layout applies only when there's room for both panels: Tailwind custom
 
 ## 8. Guest photo sharing
 
-- GuestDrop collects, displays and lets guests download photos and videos. The Gallery section links to the **event-specific** GuestDrop album, not its homepage. Don't build an upload service or assume an embeddable gallery or API, and don't load guest uploads into the site.
+- GuestDrop collects, displays and lets guests download photos and videos. The Gallery section uses **GuestDrop's official embed** for the event (an iframe GuestDrop sizes itself), following its integration rules: keep the GuestDrop credit link, don't change the event ID or script URL, no fixed height, and use only options from https://guestdrop.app/docs/embed.md. Don't build an upload service or load guest photos into the site's own code.
 - Before launch: verify the free-plan limits, guest access, downloads, expiry and backup on the real event, and test the upload/view/download journey on a guest's phone without an organizer account. Don't promise unlimited storage or permanent access.
-- After the wedding: back up the photos and point the link at the long-term archive (Google Drive proposed). Keep the website link stable for printed QR codes, and decide `/gallery` vs `/#gallery` before printing (blocker 7).
+- After the wedding: back up the photos, then in `src/config/gallery.ts` set `mode: "archive"` and fill in `archive.url` (Google Drive proposed). The section then shows a link to the archive and no longer loads GuestDrop. Keep the website link stable for printed QR codes, and decide `/gallery` vs `/#gallery` before printing (blocker 7).
 - Well wishes is not assumed to need a backend or data storage; decide its requirements with the owner first. Never put credentials or secrets in client code.
 
 ## 9. Page requirements
@@ -262,7 +265,16 @@ Not included: venue details, RSVP or any other copy.
 
 ### 9.8 Gallery
 
-*Awaiting owner requirements.* Will link to the event-specific GuestDrop album (§8; URL is blocker 6).
+**Agreed 2026-12-13.** Built in M8. Centred text like Support us, with the embed at full content width.
+
+- **Heading:** "Through Your Eyes" (Parisienne, burgundy). The nav label stays "Gallery" (`ownHeading`).
+- **Message** (Cormorant Garamond, olive): "Every photograph tells a story. Help us preserve the beautiful, unexpected and unforgettable moments of our special day."
+- **Divider** (§4), then the **GuestDrop embed**, then the **closing line** (Cormorant italic, olive): "Our day, through the eyes of those we love."
+- **Embed** (`GuestDropEmbed`), with GuestDrop's supplied options for event `cmxlsxndc000hli08yckkepq1`: opens on the photo gallery, with a switch to upload (`data-view="gallery"`, `data-views="upload,gallery"`), `data-theme="light"`, `data-accent="#641521"` (burgundy), `data-font="serif"`, `data-surface="none"`. Plus `data-heading="off"` (our heading sits above it, as GuestDrop recommends) and a descriptive `data-title` for the iframe. The GuestDrop credit link stays inside.
+  - **Loading:** nothing from GuestDrop loads until the Gallery is within about 800px of the viewport (or on a `/#gallery` deep link). The script is added to the page once and never again (it also survives React's double effects in development). The embed markup is never re-rendered by React, because GuestDrop reads it once and inserts its iframe.
+  - **Sizing:** full width of the content column (the right-hand panel on wide screens, the page width on phones), no fixed height; GuestDrop sizes the iframe to its content, so there's no nested scrolling. Some space is reserved while it loads.
+  - **Fallback:** if the script fails to load, or no iframe appears within 15 seconds, a card says the gallery couldn't load and links to the guest page, https://guestdrop.app/u/cmxlsxndc000hli08yckkepq1 (new tab).
+- All event links live in `src/config/gallery.ts`, including the after-the-wedding switch to an archive link (§8).
 
 ## 10. Milestones
 
@@ -278,7 +290,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | M5 | ~~Hymns~~ | Removed | — | Merged into M4 |
 | M6 | Well wishes (§9.6) | To do | `feat: implement well wishes page` | Awaiting requirements; decide backend needs first |
 | M7 | Support us (§9.7) | Done | `feat: implement support us page` | Real bank details added 2026-12-13 |
-| M8 | Gallery (§9.8) | To do | `feat: implement gallery page` | Needs the GuestDrop URL (blocker 6) |
+| M8 | Gallery (§9.8) | Done | `feat: implement gallery page` | GuestDrop embed, lazy-loaded, with fallback link and archive mode |
 | M9 | Polish: integration, responsive and performance fixes | To do | `fix: polish wedding site for production` | After all pages; real content and optimized images in place; Lighthouse run recorded |
 | M10 | Deployment configuration (if needed) | To do | `chore: configure static site deployment` | After M9 and hosting/domain confirmation |
 
@@ -296,8 +308,8 @@ Each milestone is handed over with a summary and the commit message below; the o
 | 2 | **Optimized logo export.** Source is 2000×2000 but displays at about 50px. Export at about 2× display size. If the margin is trimmed, change `w-[165%]` to `w-full` in `Logo.tsx`. | M9 | Open |
 | 3 | Alt text and focal points for the carousel photos | — | Resolved 2026-12-06 (delegated; final) |
 | 4 | Colour palette sign-off | — | Resolved 2026-12-06 |
-| 5 | Requirements for each remaining page (Well wishes, Gallery) | Before M6, M8 | Open |
-| 6 | Event-specific GuestDrop album URL, and a check of its plan limits | M8 | Open |
+| 5 | Requirements for the remaining page (Well wishes) | Before M6 | Open |
+| 6 | Event-specific GuestDrop embed (event ID received 2026-12-13). Still to do before launch: check the plan limits, expiry and downloads, and test uploading from a guest's phone without an organizer account (§8) | Before launch | Partly resolved |
 | 7 | `/gallery` or `/#gallery` for printed QR codes | Before anything is printed | Open |
 | 8 | Domain and Cloudflare Pages hosting confirmation | M10 | Open |
 | 9 | Wedding date, start time, time zone, after-the-moment text | — | Resolved 2026-12-06 |
@@ -322,6 +334,7 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 | 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
 | 2026-12-13 | — | Wedding Program items tidied to title case; Order Of Service moved before Wedding Program (nav and page order) | |
+| 2026-12-13 | M8 | `config/gallery.ts`, `GuestDropEmbed` (lazy, single script load, iframe detection, fallback), shared `Divider`; Gallery section with heading, message, embed, closing line; archive mode for after the wedding | Tested against the live GuestDrop service at 1440×900 and 375×812: nothing loads at page start, the script loads once near the section, the iframe fills the column with auto height and no overflow, the deep link works, and blocking GuestDrop shows the fallback link. Uploading was not tested |
 | 2026-12-13 | M3 | `config/weddingProgram.ts` (15 items); shared `FlowerListItem` used by Wedding Program and Order Of Service | Checked at 1440×900, 1024×768, 390×844, 360×740, 844×390; both lists render identically |
 
-**Next:** M6 Well wishes or M8 Gallery, once requirements are agreed.
+**Next:** M6 Well wishes, once requirements are agreed; then M9 polish.

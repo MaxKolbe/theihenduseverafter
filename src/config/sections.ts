@@ -25,7 +25,7 @@ export const sections: readonly SiteSection[] = [
   { id: "wedding-program", label: "Wedding Program", Component: WeddingProgram },
   { id: "well-wishes", label: "Well wishes", Component: WellWishes },
   { id: "support-us", label: "Support us", Component: SupportUs, ownHeading: true },
-  { id: "gallery", label: "Gallery", Component: Gallery },
+  { id: "gallery", label: "Gallery", Component: Gallery, ownHeading: true },
 ];
 
 export const sectionIds: readonly string[] = sections.map((s) => s.id);
