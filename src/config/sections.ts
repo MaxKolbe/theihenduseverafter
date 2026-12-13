@@ -21,8 +21,8 @@ export type SiteSection = {
 export const sections: readonly SiteSection[] = [
   { id: "welcome", label: "Welcome", Component: Welcome },
   { id: "our-story", label: "Our Story", Component: OurStory },
-  { id: "wedding-program", label: "Wedding Program", Component: WeddingProgram },
   { id: "order-of-service", label: "Order Of Service", Component: OrderOfService },
+  { id: "wedding-program", label: "Wedding Program", Component: WeddingProgram },
   { id: "well-wishes", label: "Well wishes", Component: WellWishes },
   { id: "support-us", label: "Support us", Component: SupportUs, ownHeading: true },
   { id: "gallery", label: "Gallery", Component: Gallery },

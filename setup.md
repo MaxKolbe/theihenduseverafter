@@ -99,14 +99,14 @@ Elegant, romantic, editorial. The wedding photography is the main visual element
 
 ## 5. Site structure and navigation
 
-Seven sections, on one continuously scrolling page, in this order. (Originally eight; Hymns was removed on 2026-12-06 and its hymns moved into Order Of Service.)
+Seven sections, on one continuously scrolling page, in this order. (Originally eight; Hymns was removed on 2026-12-06 and its hymns moved into Order Of Service. Order Of Service was moved before Wedding Program on 2026-12-13; the §9 numbers were kept so references stay valid.)
 
 | # | Nav label | Section ID | Requirements |
 | --- | --- | --- | --- |
 | 1 | Welcome | `welcome` | §9.1 |
 | 2 | Our Story | `our-story` | §9.2 |
-| 3 | Wedding Program | `wedding-program` | §9.3 |
-| 4 | Order Of Service | `order-of-service` | §9.4 |
+| 3 | Order Of Service | `order-of-service` | §9.4 |
+| 4 | Wedding Program | `wedding-program` | §9.3 |
 | 5 | Well wishes | `well-wishes` | §9.6 |
 | 6 | Support us | `support-us` | §9.7 |
 | 7 | Gallery | `gallery` | §9.8 |
@@ -129,7 +129,7 @@ The split layout applies only when there's room for both panels: Tailwind custom
 │                          │                          │
 │                          │ Our Story                │
 │   Five-photo carousel    │                          │
-│   (stationary panel)     │ Wedding Program          │
+│   (stationary panel)     │ Order Of Service         │
 │                          │                          │
 │                          │ ... remaining sections   │
 │ Chitom & Ihendu          │                          │
@@ -224,9 +224,9 @@ Not included: venue details, RSVP or any other copy.
 
 **Agreed 2026-12-13.** Built in M3. Same style and pattern as Order Of Service (§9.4): a list with a burgundy flower bullet per item (shared `FlowerListItem`).
 
-- Items, in order: Arrival of Guests; Introduction of special Guests; Introduction/ Grand Entrance Of both Families (Bride’s Family & Groom’s Family); Introduction/Grand entrance of the Couple; Opening Prayer; Opening Remark by the Chairman Of the Occasion; Breaking of Kola nut; Cutting of Cake; Wedding Toast; Couples first Dance; Bouquet toss; Dance Dance Dance; Presentation Of Gifts; Vote of thanks; Closing remarks & Closing Prayers.
+- Items, in order: Arrival of Guests; Introduction of Special Guests; Introduction/Grand Entrance of Both Families (Bride’s Family & Groom’s Family); Introduction/Grand Entrance of the Couple; Opening Prayer; Opening Remark by the Chairman of the Occasion; Breaking of Kola Nut; Cutting of Cake; Wedding Toast; Couples First Dance; Bouquet Toss; Dance Dance Dance; Presentation of Gifts; Vote of Thanks; Closing Remarks & Closing Prayers.
 - The owner's list marked items with ★ (one with ⭐️); on the site every item uses the flower bullet, matching Order Of Service.
-- Item names are exactly as supplied by the owner, in `src/config/weddingProgram.ts`.
+- Item names are as supplied by the owner, tidied to consistent title case at the owner's request (2026-12-13), in `src/config/weddingProgram.ts`.
 
 ### 9.4 Order Of Service
 
@@ -321,6 +321,7 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-06 | Docs | `plan.md` merged into this document, which is now the single source of truth | |
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 | 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
+| 2026-12-13 | — | Wedding Program items tidied to title case; Order Of Service moved before Wedding Program (nav and page order) | |
 | 2026-12-13 | M3 | `config/weddingProgram.ts` (15 items); shared `FlowerListItem` used by Wedding Program and Order Of Service | Checked at 1440×900, 1024×768, 390×844, 360×740, 844×390; both lists render identically |
 
 **Next:** M6 Well wishes or M8 Gallery, once requirements are agreed.
