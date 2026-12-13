@@ -1,6 +1,13 @@
-import Placeholder from "@/components/Placeholder";
+import FlowerListItem from "@/components/FlowerListItem";
+import { weddingProgram } from "@/config/weddingProgram";
 
-// Placeholder only: content awaits owner requirements (setup.md §9.3).
+/** Wedding Program (setup.md §9.3). The items live in config/weddingProgram.ts. */
 export default function WeddingProgram() {
-  return <Placeholder specRef="setup.md §9.3" />;
+  return (
+    <ol className="space-y-6">
+      {weddingProgram.map((item) => (
+        <FlowerListItem key={item} title={item} />
+      ))}
+    </ol>
+  );
 }

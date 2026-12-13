@@ -1,4 +1,4 @@
-import FlowerIcon from "@/components/FlowerIcon";
+import FlowerListItem from "@/components/FlowerListItem";
 import { orderOfService, type Hymn } from "@/config/orderOfService";
 
 /** Order of Service (setup.md §9.4). The content lives in config/orderOfService.ts. */
@@ -6,13 +6,9 @@ export default function OrderOfService() {
   return (
     <ol className="space-y-6">
       {orderOfService.map(({ title, hymn }) => (
-        <li key={title} className="grid grid-cols-[1.5rem_1fr] gap-x-4">
-          <FlowerIcon className="mt-1 size-6 text-burgundy" />
-          <div>
-            <p className="text-lg font-bold wide:text-xl">{title}</p>
-            {hymn && <HymnText hymn={hymn} />}
-          </div>
-        </li>
+        <FlowerListItem key={title} title={title}>
+          {hymn && <HymnText hymn={hymn} />}
+        </FlowerListItem>
       ))}
     </ol>
   );

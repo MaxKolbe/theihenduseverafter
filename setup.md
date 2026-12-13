@@ -44,7 +44,8 @@ src/
     sections.ts              // the 7 sections: id, nav label, component, ownHeading (single source)
     carousel.ts              // 5 photos: alt text, focal point; autoplay interval
     wedding.ts               // ceremony start (3pm WAT, 19 Dec 2026) and date label
-    story.ts                 // Our Story entries ({ heading, body })
+    story.ts                 // Our Story entries (optional heading, paragraphs)
+    weddingProgram.ts        // wedding program items
     orderOfService.ts        // order of service items, with the two hymns
     gift.ts                  // Support us bank details
   hooks/
@@ -58,6 +59,7 @@ src/
     Logo.tsx                 // monogram image (CSS-cropped margin)
     Countdown.tsx            // live countdown, then an ended message
     FlowerIcon.tsx           // burgundy five-petal flower (bullets, dividers)
+    FlowerListItem.tsx       // flower-bulleted list item (Wedding Program, Order Of Service)
     Placeholder.tsx          // clearly marked stand-in for unagreed content
   sections/                  // one file per page
     Welcome.tsx  OurStory.tsx  WeddingProgram.tsx  OrderOfService.tsx
@@ -91,7 +93,7 @@ Tokens are defined once in `src/index.css`; don't hard-code colours in component
 
 Elegant, romantic, editorial. The wedding photography is the main visual element. Consistent spacing, typography, colours and transitions across all pages. Shared decorative pieces:
 
-- **Flower icon** (`FlowerIcon`): a simple burgundy five-petal flower. Used as Order of Service bullets and in dividers.
+- **Flower icon** (`FlowerIcon`): a simple burgundy five-petal flower. Used in dividers and, via `FlowerListItem`, as the bullet for every item in the Wedding Program and Order Of Service lists (bold Raleway item titles).
 - **Divider:** thin blush lines either side of a small flower.
 - Animations are subtle (fades, gentle hover changes) and respect `prefers-reduced-motion`.
 
@@ -220,14 +222,18 @@ Not included: venue details, RSVP or any other copy.
 
 ### 9.3 Wedding Program
 
-*Awaiting owner requirements.*
+**Agreed 2026-12-13.** Built in M3. Same style and pattern as Order Of Service (§9.4): a list with a burgundy flower bullet per item (shared `FlowerListItem`).
+
+- Items, in order: Arrival of Guests; Introduction of special Guests; Introduction/ Grand Entrance Of both Families (Bride’s Family & Groom’s Family); Introduction/Grand entrance of the Couple; Opening Prayer; Opening Remark by the Chairman Of the Occasion; Breaking of Kola nut; Cutting of Cake; Wedding Toast; Couples first Dance; Bouquet toss; Dance Dance Dance; Presentation Of Gifts; Vote of thanks; Closing remarks & Closing Prayers.
+- The owner's list marked items with ★ (one with ⭐️); on the site every item uses the flower bullet, matching Order Of Service.
+- Item names are exactly as supplied by the owner, in `src/config/weddingProgram.ts`.
 
 ### 9.4 Order Of Service
 
 **Agreed 2026-12-06.** Built in M4. Also holds the hymns (replacing the Hymns page).
 
 - Items, in order: Opening Prayer; Songs of Worship; Bridal Entry; First Hymn; Sermon; Vows, Joining & Blessing; Signing of Marriage Certificate; Announcement/Closing; Recessional Hymn.
-- Each item has a burgundy flower icon as its bullet.
+- Each item has a burgundy flower icon as its bullet (shared `FlowerListItem`, as in §9.3).
 - Two items show their hymn under the name: the hymn title (small-heading style), then numbered verses, one line per hymn line. Wrapped lines get a hanging indent so each line stays distinct on phones.
   - **First Hymn: "God, Give Us Christian Homes"**, 4 verses.
   - **Recessional Hymn: "To God Be the Glory"**, 3 verses. The refrain is printed in full (italic) after verse 1, and shown as "Refrain" after verses 2 and 3.
@@ -267,7 +273,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | M0 | Foundation: theme, shell, carousel, menu, navigation | Done | `feat: establish wedding site layout and design system` | Includes the 60/40 split, logo placement and carousel title overlay |
 | M1 | Welcome (§9.1) | Done | `feat: implement welcome page` | Countdown to 3pm WAT; Raleway paragraphs |
 | M2 | Our Story (§9.2) | Done | `feat: implement our story page` | Real story text added 2026-12-13 |
-| M3 | Wedding Program (§9.3) | To do | `feat: implement wedding program page` | Awaiting requirements |
+| M3 | Wedding Program (§9.3) | Done | `feat: implement wedding program page` | Same pattern as Order Of Service; shared `FlowerListItem` |
 | M4 | Order Of Service (§9.4) | Done | `feat: implement order of service page` | Includes removing the Hymns section |
 | M5 | ~~Hymns~~ | Removed | — | Merged into M4 |
 | M6 | Well wishes (§9.6) | To do | `feat: implement well wishes page` | Awaiting requirements; decide backend needs first |
@@ -290,7 +296,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | 2 | **Optimized logo export.** Source is 2000×2000 but displays at about 50px. Export at about 2× display size. If the margin is trimmed, change `w-[165%]` to `w-full` in `Logo.tsx`. | M9 | Open |
 | 3 | Alt text and focal points for the carousel photos | — | Resolved 2026-12-06 (delegated; final) |
 | 4 | Colour palette sign-off | — | Resolved 2026-12-06 |
-| 5 | Requirements for each remaining page (Wedding Program, Well wishes, Gallery) | Before M3, M6, M8 | Open |
+| 5 | Requirements for each remaining page (Well wishes, Gallery) | Before M6, M8 | Open |
 | 6 | Event-specific GuestDrop album URL, and a check of its plan limits | M8 | Open |
 | 7 | `/gallery` or `/#gallery` for printed QR codes | Before anything is printed | Open |
 | 8 | Domain and Cloudflare Pages hosting confirmation | M10 | Open |
@@ -315,5 +321,6 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-06 | Docs | `plan.md` merged into this document, which is now the single source of truth | |
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 | 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
+| 2026-12-13 | M3 | `config/weddingProgram.ts` (15 items); shared `FlowerListItem` used by Wedding Program and Order Of Service | Checked at 1440×900, 1024×768, 390×844, 360×740, 844×390; both lists render identically |
 
-**Next:** M3 Wedding Program, M6 Well wishes or M8 Gallery, once requirements are agreed.
+**Next:** M6 Well wishes or M8 Gallery, once requirements are agreed.
