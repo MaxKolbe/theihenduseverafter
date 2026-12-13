@@ -213,9 +213,10 @@ Not included: venue details, RSVP or any other copy.
 
 **Agreed 2026-12-06.** Built in M2.
 
-- One entry under the "Our Story" heading: a small heading and one paragraph, filling the section. **Both are lorem ipsum placeholders** until the real story arrives (blocker 10).
-- Content lives in `src/config/story.ts` as a list of `{ heading, body }` entries. To publish the story, replace the text. For a Q&A, add one entry per question (question → `heading`, answer → `body`). Every entry renders in order; no code changes needed.
-- Small heading in the shared small-heading style (§4); paragraph in Raleway.
+- **The real story** (supplied by the owner 2026-12-13, word for word): nine paragraphs under the "Our Story" heading, with no subheading. It replaced the original lorem ipsum placeholder.
+- Content lives in `src/config/story.ts` as a list of entries, each with an optional `heading` and a `body` list of paragraphs (`
+` inside a paragraph is a line break). Every entry renders in order; no code changes needed to edit the text. For a Q&A, add one entry per question (question → `heading`, answer → `body`).
+- Optional headings use the shared small-heading style (§4); paragraphs are Raleway, spaced evenly, at a comfortable reading width.
 
 ### 9.3 Wedding Program
 
@@ -265,7 +266,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | --- | --- | --- | --- | --- |
 | M0 | Foundation: theme, shell, carousel, menu, navigation | Done | `feat: establish wedding site layout and design system` | Includes the 60/40 split, logo placement and carousel title overlay |
 | M1 | Welcome (§9.1) | Done | `feat: implement welcome page` | Countdown to 3pm WAT; Raleway paragraphs |
-| M2 | Our Story (§9.2) | Done | `feat: implement our story page` | Lorem ipsum until the real story arrives (blocker 10) |
+| M2 | Our Story (§9.2) | Done | `feat: implement our story page` | Real story text added 2026-12-13 |
 | M3 | Wedding Program (§9.3) | To do | `feat: implement wedding program page` | Awaiting requirements |
 | M4 | Order Of Service (§9.4) | Done | `feat: implement order of service page` | Includes removing the Hymns section |
 | M5 | ~~Hymns~~ | Removed | — | Merged into M4 |
@@ -294,7 +295,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | 7 | `/gallery` or `/#gallery` for printed QR codes | Before anything is printed | Open |
 | 8 | Domain and Cloudflare Pages hosting confirmation | M10 | Open |
 | 9 | Wedding date, start time, time zone, after-the-moment text | — | Resolved 2026-12-06 |
-| 10 | **Real Our Story text** to replace the lorem ipsum in `config/story.ts` | Before launch | Open |
+| 10 | Real Our Story text to replace the lorem ipsum | — | Resolved 2026-12-13 |
 | 11 | **Real bank details** to replace the placeholders in `config/gift.ts` | Before launch | Open |
 
 ## 13. Progress log
@@ -312,5 +313,6 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-06 | M4 | Hymns section removed (7 sections); `config/orderOfService.ts`, `FlowerIcon`, Order of Service with both hymns; Raleway italic | |
 | 2026-12-06 | M7 | `ownHeading` option; `config/gift.ts`; Support us with ornament, card and copy button | Clipboard contents and "Copied!" feedback verified |
 | 2026-12-06 | Docs | `plan.md` merged into this document, which is now the single source of truth | |
+| 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 
 **Next:** M3 Wedding Program, M6 Well wishes or M8 Gallery, once requirements are agreed.
