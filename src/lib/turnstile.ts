@@ -1,7 +1,15 @@
 import { loadScript } from "@/lib/loadScript";
 
-/** Public site key, from the build environment. Never the secret key. */
-export const TURNSTILE_SITE_KEY: string | undefined = import.meta.env.VITE_TURNSTILE_SITE_KEY || undefined;
+/**
+ * The site's public Turnstile site key. It's public by design (it ships in every page),
+ * so it's safe in source. Used only when the build provides no VITE_TURNSTILE_SITE_KEY.
+ * Never put the SECRET key here or in any VITE_ variable.
+ */
+const FALLBACK_SITE_KEY = "0x4AAAAAAGuSzbN1E1VYe5s8";
+
+/** Public site key: from the build environment (VITE_TURNSTILE_SITE_KEY), else the fallback above. */
+export const TURNSTILE_SITE_KEY: string | undefined =
+  import.meta.env.VITE_TURNSTILE_SITE_KEY || FALLBACK_SITE_KEY || undefined;
 
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
