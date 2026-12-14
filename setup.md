@@ -235,12 +235,13 @@ Not included: venue details, RSVP or any other copy.
 
 **Agreed 2026-12-06.** Built in M4. Also holds the hymns (replacing the Hymns page).
 
-- Items, in order: Opening Prayer; Songs of Worship; Bridal Entry; First Hymn; Sermon; Vows, Joining & Blessing; Signing of Marriage Certificate; Announcement/Closing; Recessional Hymn.
+- Items, in order: Opening Prayer; Songs of Worship; Bridal Entry; First Hymn; Sermon; Vows, Joining & Blessing; Signing of Marriage Certificate; Announcement/Closing; Recessional Hymn; Order of Photography (added 2026-12-14).
 - Each item has a burgundy flower icon as its bullet (shared `FlowerListItem`, as in §9.3).
 - Two items show their hymn under the name: the hymn title (small-heading style), then numbered verses, one line per hymn line. Wrapped lines get a hanging indent so each line stays distinct on phones.
   - **First Hymn: "God, Give Us Christian Homes"**, 4 verses.
   - **Recessional Hymn: "To God Be the Glory"**, 3 verses. The refrain is printed in full (italic) after verse 1, and shown as "Refrain" after verses 2 and 3.
-- Item names and hymn text are exactly as supplied by the owner, in `src/config/orderOfService.ts`.
+- **Order of Photography** lists 24 photo groups under its title, in the owner's order (Couple with PPA … Couple with Grace & Laurels Attorneys). It's a compact numbered list: numbers styled like the hymn verse numbers, tight spacing, slightly smaller text, and two columns where the column is wide enough (the single-column layout on tablets); one column on phones and in the wide layout's content panel.
+- Item names, hymn text and photo groups are as supplied by the owner (only stray spaces removed), in `src/config/orderOfService.ts`. An item can have a `hymn` or a numbered `list` under its title.
 
 ### 9.5 Hymns
 
@@ -334,6 +335,7 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 | 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
 | 2026-12-13 | — | Wedding Program items tidied to title case; Order Of Service moved before Wedding Program (nav and page order) | |
+| 2026-12-14 | M4 | Order of Photography added to Order of Service: 24 groups as a compact numbered list (two columns on tablets) | Checked at 1440×900, 820×1180 and 375×812; no overflow |
 | 2026-12-13 | M8 | `config/gallery.ts`, `GuestDropEmbed` (lazy, single script load, iframe detection, fallback), shared `Divider`; Gallery section with heading, message, embed, closing line; archive mode for after the wedding | Tested against the live GuestDrop service at 1440×900 and 375×812: nothing loads at page start, the script loads once near the section, the iframe fills the column with auto height and no overflow, the deep link works, and blocking GuestDrop shows the fallback link. Uploading was not tested |
 | 2026-12-13 | M3 | `config/weddingProgram.ts` (15 items); shared `FlowerListItem` used by Wedding Program and Order Of Service | Checked at 1440×900, 1024×768, 390×844, 360×740, 844×390; both lists render identically |
 

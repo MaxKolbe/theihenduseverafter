@@ -9,6 +9,8 @@ export type Hymn = {
 export type ServiceItem = {
   title: string;
   hymn?: Hymn;
+  /** A compact numbered list under the title (e.g. the order of photography). */
+  list?: readonly string[];
 };
 
 /** Order of service, in order (setup.md §9.4). Text supplied by the owner. */
@@ -93,5 +95,34 @@ export const orderOfService: readonly ServiceItem[] = [
         "and give Him the glory, great things He hath done.",
       ],
     },
+  },
+  {
+    title: "Order of Photography",
+    list: [
+      "Couple with PPA",
+      "Couple with Lady Bela",
+      "Couple with PPA & Lady Bela",
+      "Couple alone",
+      "Couple with brides parents",
+      "Couple with grooms parents",
+      "Couple with both parents",
+      "Couple with groom's siblings",
+      "Couple with groom's family",
+      "Couple with brides siblings",
+      "Couple with bride's family",
+      "Couple with both siblings and families",
+      "Couple with chief bridesmaid and bestman",
+      "Couple with bridesmaids and groomsmen",
+      "Bride with Bridesmaids",
+      "Groom with Groomsmen",
+      "Couple with Obra legal",
+      "Couple with PMB Onyia & co.",
+      "Couple with CCI ENUGU Follow-up",
+      "Couple with CCI ENUGU Ambience",
+      "Couple with CCI ENUGU leaders",
+      "Couple with friends and well wishers 1",
+      "Couple with friends and well wishers 2",
+      "Couple with Grace & Laurels Attorneys",
+    ],
   },
 ];

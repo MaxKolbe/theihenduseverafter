@@ -5,9 +5,10 @@ import { orderOfService, type Hymn } from "@/config/orderOfService";
 export default function OrderOfService() {
   return (
     <ol className="space-y-6">
-      {orderOfService.map(({ title, hymn }) => (
+      {orderOfService.map(({ title, hymn, list }) => (
         <FlowerListItem key={title} title={title}>
           {hymn && <HymnText hymn={hymn} />}
+          {list && <NumberedList items={list} />}
         </FlowerListItem>
       ))}
     </ol>
@@ -40,6 +41,25 @@ function HymnText({ hymn }: { hymn: Hymn }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+/**
+ * Compact numbered list (order of photography): numbers styled like hymn verse numbers,
+ * tight spacing, two columns where the column is wide enough (narrow layout on tablets).
+ */
+function NumberedList({ items }: { items: readonly string[] }) {
+  return (
+    <ol className="mt-4 gap-x-8 sm:columns-2 wide:columns-1">
+      {items.map((item, i) => (
+        <li key={item} className="grid break-inside-avoid grid-cols-[1.75rem_1fr] gap-x-2 py-1">
+          <span className="pt-0.5 font-text text-sm font-bold text-burgundy/70 lining-nums tabular-nums">
+            {i + 1}
+          </span>
+          <p className="text-base leading-snug lining-nums">{item}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
