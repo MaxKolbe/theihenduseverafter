@@ -241,7 +241,7 @@ Not included: venue details, RSVP or any other copy.
   - **First Hymn: "God, Give Us Christian Homes"**, 4 verses.
   - **Recessional Hymn: "To God Be the Glory"**, 3 verses. The refrain is printed in full (italic) after verse 1, and shown as "Refrain" after verses 2 and 3.
 - **Order of Photography** lists 24 photo groups under its title, in the owner's order (Couple with PPA … Couple with Grace & Laurels Attorneys). It's a compact numbered list: numbers styled like the hymn verse numbers, tight spacing, slightly smaller text, and two columns where the column is wide enough (the single-column layout on tablets); one column on phones and in the wide layout's content panel.
-- Item names, hymn text and photo groups are as supplied by the owner (only stray spaces removed), in `src/config/orderOfService.ts`. An item can have a `hymn` or a numbered `list` under its title.
+- Item names, hymn text and photo groups are as supplied by the owner (photo groups tidied at the owner's request: possessive apostrophes, "best man", "Obra Legal", "well-wishers"), in `src/config/orderOfService.ts`. An item can have a `hymn` or a numbered `list` under its title.
 
 ### 9.5 Hymns
 
