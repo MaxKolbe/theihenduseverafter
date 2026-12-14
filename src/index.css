@@ -15,6 +15,15 @@
   --font-body: "Cormorant Garamond", Georgia, serif;
   /* Paragraph text and the countdown (self-hosted Raleway). */
   --font-text: "Raleway", "Segoe UI", Arial, sans-serif;
+
+  /* Well wishes marquee: the track holds two identical halves, so moving it by
+     half its width loops seamlessly. Duration is set per track (--marquee-duration). */
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+  @keyframes marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
 }
 
 @layer base {

@@ -1,4 +1,6 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import { useNearViewport } from "@/hooks/useNearViewport";
+import { loadScript } from "@/lib/loadScript";
 
 type GuestDropEmbedProps = {
   eventId: string;
@@ -14,29 +16,6 @@ const PRELOAD_MARGIN = "800px 0px";
 /** If no iframe has appeared by then, show the fallback link. */
 const LOAD_TIMEOUT_MS = 15000;
 
-let scriptPromise: Promise<void> | null = null;
-
-/**
- * Adds GuestDrop's script to the page once, however many times this is called
- * (React StrictMode runs effects twice in development). The script finds embeds
- * already on the page and any added later.
- */
-function loadScript(src: string): Promise<void> {
-  scriptPromise ??= new Promise<void>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => {
-      scriptPromise = null; // allow a retry on a later visit to the section
-      script.remove();
-      reject(new Error("GuestDrop script failed to load"));
-    };
-    document.body.append(script);
-  });
-  return scriptPromise;
-}
-
 type Status = "idle" | "loading" | "ready" | "failed";
 
 /**
@@ -45,25 +24,9 @@ type Status = "idle" | "loading" | "ready" | "failed";
  * Shows a link to the guest page instead if the script or iframe doesn't load.
  */
 export default function GuestDropEmbed({ eventId, scriptUrl, guestPageUrl, accent }: GuestDropEmbedProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<Status>("idle");
-
-  // Wait until the section approaches the viewport.
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el || status !== "idle") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          observer.disconnect();
-          setStatus("loading");
-        }
-      },
-      { rootMargin: PRELOAD_MARGIN },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [status]);
+  const [wrapperRef, near] = useNearViewport<HTMLDivElement>(PRELOAD_MARGIN);
+  const [result, setResult] = useState<"pending" | "ready" | "failed">("pending");
+  const status: Status = !near ? "idle" : result === "pending" ? "loading" : result;
 
   // Once the embed markup is on the page: load the script and watch for its iframe.
   useEffect(() => {
@@ -72,12 +35,12 @@ export default function GuestDropEmbed({ eventId, scriptUrl, guestPageUrl, accen
     if (!el) return;
 
     let settled = false;
-    const finish = (next: Status) => {
+    const finish = (next: "ready" | "failed") => {
       if (settled) return;
       settled = true;
       observer.disconnect();
       window.clearTimeout(timer);
-      setStatus(next);
+      setResult(next);
     };
     const observer = new MutationObserver(() => {
       if (el.querySelector("iframe")) finish("ready");
@@ -96,7 +59,7 @@ export default function GuestDropEmbed({ eventId, scriptUrl, guestPageUrl, accen
       observer.disconnect();
       window.clearTimeout(timer);
     };
-  }, [status, scriptUrl]);
+  }, [status, scriptUrl, wrapperRef]);
 
   return (
     // Reserve some space only while loading, so the page below doesn't jump as much.

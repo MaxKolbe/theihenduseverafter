@@ -1,0 +1,19 @@
+// Cloudflare Pages configuration (setup.md §3, §7).
+// Committed to Git, this file is the source of truth for the fields it defines:
+// Cloudflare shows them read-only in the dashboard.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "theihenduseverafter",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-wishes",
+      "database_id": "962fb4bc-b959-4466-93d2-a699480dcef9",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // TURNSTILE_SECRET_KEY is an encrypted secret set in the Cloudflare dashboard,
+  // never here. Locally it comes from .dev.vars (ignored by Git).
+}

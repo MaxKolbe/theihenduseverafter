@@ -1,0 +1,7 @@
+# Local secrets for `wrangler pages dev`. Copy to .dev.vars (ignored by Git).
+# Cloudflare's always-pass Turnstile TEST secret. Never put the real secret in a
+# committed file.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# The test secret always reports hostname "example.com"; allow it locally only.
+# Never set this in production.
+TURNSTILE_ALLOWED_HOSTNAMES=example.com

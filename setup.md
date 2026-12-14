@@ -23,15 +23,16 @@ A beautiful, fast, responsive single-page wedding website built on the existing 
 | Area | Current state |
 | --- | --- |
 | Stack | React 19, Vite 8, TypeScript 6, ESLint 10 (flat config) |
-| Package manager | npm (`package-lock.json`). Scripts: `dev`, `build` (`tsc -b && vite build` → `dist/`), `lint`, `preview` |
+| Package manager | npm (`package-lock.json`). Scripts: `dev`, `build` (`tsc -b && vite build` → `dist/`; `tsc -b` also type-checks `functions/`, `server/`, `shared/`, `tests/`), `lint`, `preview`, `test` (Node's built-in test runner, no extra dependency), `pages:dev` (build + run the site and its Functions locally), `db:migrate:local` |
 | Styling | Tailwind CSS v4 via `@tailwindcss/vite`. No `tailwind.config`; theme tokens live in the `@theme` block in `src/index.css` |
 | Fonts | Self-hosted via `@fontsource`: Parisienne 400; Cormorant Garamond 400, 400 italic, 600; Raleway 400, 400 italic, 700. `font-display: swap` |
 | Path alias | `@/` → `src/` |
 | Routing | None. One scrolling page with anchor deep links; the template's `react-router-dom` and pages were removed |
-| Backend | None. No database, payment gateway or server code |
+| Backend | Only for Well wishes (§9.6): **Cloudflare Pages Functions** (`functions/api/wishes.ts`) with **Cloudflare D1** (database `wedding-wishes`, binding `DB`) and **Turnstile** spam protection. No other server, database, payment gateway, admin or authentication. Wrangler is a devDependency for local development and migrations |
 | Hosting | Intended: Cloudflare Pages (static, from `dist/`). The template's `public/_redirects` SPA fallback has since been removed; a single page with hash links doesn't need it, but a `/gallery` QR link would (blocker 7) |
 | Guest photos | GuestDrop official embed in the Gallery section (§8, §9.8). External script `https://guestdrop.app/embed.js`, loaded only when the Gallery nears the viewport. If a Content-Security-Policy is ever added, allow `https://guestdrop.app` in `script-src`, `frame-src` and `img-src` |
-| Git | Repository initialized by the owner; the owner commits (§2) |
+| Git | GitHub `MaxKolbe/chitomandihendu`, connected to the Cloudflare Pages project **`theihenduseverafter`** (Git integration: every push builds and deploys, including `functions/`). The owner commits and pushes (§2) |
+| Cloudflare config | `wrangler.jsonc` (committed): project name, `pages_build_output_dir`, `compatibility_date`, and the D1 binding (`database_id` `962fb4bc-b959-4466-93d2-a699480dcef9`). Committed, it's the source of truth for those fields; Cloudflare shows them read-only in the dashboard. `TURNSTILE_SECRET_KEY` stays an encrypted dashboard secret and is never in a file. The public site key is read at build time from `VITE_TURNSTILE_SITE_KEY` (see blocker 12) |
 
 ### File structure
 
@@ -51,6 +52,11 @@ src/
     gallery.ts               // GuestDrop event ID, script and guest-page URLs; archive link for after the wedding
   hooks/
     useActiveSection.ts      // which section is being read (scroll position; last section at page bottom)
+    useNearViewport.ts       // true once an element nears the viewport (lazy GuestDrop, wishes)
+  lib/
+    loadScript.ts            // adds an external script once (GuestDrop, Turnstile)
+    turnstile.ts             // Turnstile site key + script loader
+    wishesApi.ts             // fetchWishes / postWish for /api/wishes
   components/
     SiteShell.tsx            // split layout (wide) / single column (narrow); logo; carousel title
     Carousel.tsx             // crossfading photo carousel, used in both layouts
@@ -63,11 +69,21 @@ src/
     FlowerListItem.tsx       // flower-bulleted list item (Wedding Program, Order Of Service)
     Divider.tsx              // blush line + flower + blush line (Support us, Gallery)
     GuestDropEmbed.tsx       // lazy-loaded GuestDrop embed with fallback link
+    WishesMarquee.tsx        // moving row of wish cards, Read more dialog
+    LeaveWish.tsx            // "Leave a Wish" button + form dialog with Turnstile
+    CloseButton.tsx          // round × button for dialogs
     Placeholder.tsx          // clearly marked stand-in for unagreed content
   sections/                  // one file per page
     Welcome.tsx  OurStory.tsx  WeddingProgram.tsx  OrderOfService.tsx
     WellWishes.tsx  SupportUs.tsx  Gallery.tsx
   assets/images/             // owner-supplied photos and logo
+functions/api/wishes.ts      // Pages Function: GET/POST /api/wishes (thin wrapper)
+server/                      // API logic (wishes.ts), D1 queries (d1Store.ts), minimal Cloudflare types
+shared/wishRules.ts          // name/message rules shared by the API and the form
+migrations/                  // D1 migrations (0001_create_wishes.sql)
+tests/wishes.test.ts         // API unit tests (`npm test`)
+wrangler.jsonc               // Cloudflare Pages config (see table above)
+.dev.vars.example            // local secrets template (copy to .dev.vars, ignored by Git)
 ```
 
 ## 4. Design system
@@ -184,14 +200,15 @@ The split layout applies only when there's room for both panels: Tailwind custom
 - **Mobile-first:** many guests will be on mobile data. Minimal JavaScript and fonts, no large animation libraries or third-party scripts.
 - **Images:** the owner supplies photos already converted and optimized; the site uses them as supplied (no resize script or originals folder in the repo). The current exports are still full resolution (blockers 1–2, §12). Don't lazy-load the first photo.
 - **Targets** (not guarantees; record real test conditions): mobile Lighthouse Performance 90+ (stretch 95+), LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms.
-- **Deployment:** Git-based static deployment on Cloudflare Pages with HTTPS, build `npm run build`, output `dist/`. Confirm the domain and hosting before release.
+- **Deployment:** Git-integrated Cloudflare Pages (project `theihenduseverafter`) with HTTPS: every push to GitHub builds with `npm run build`, serves `dist/`, and deploys the Pages Functions in `functions/`. (Dashboard drag-and-drop uploads would not deploy Functions; don't use them.) Confirm the custom domain before release.
+- **Database changes** go through D1 migrations in `migrations/`, applied with Wrangler: locally `npm run db:migrate:local`, in production `npx wrangler d1 migrations apply wedding-wishes --remote` (only with the owner's approval).
 
 ## 8. Guest photo sharing
 
 - GuestDrop collects, displays and lets guests download photos and videos. The Gallery section uses **GuestDrop's official embed** for the event (an iframe GuestDrop sizes itself), following its integration rules: keep the GuestDrop credit link, don't change the event ID or script URL, no fixed height, and use only options from https://guestdrop.app/docs/embed.md. Don't build an upload service or load guest photos into the site's own code.
 - Before launch: verify the free-plan limits, guest access, downloads, expiry and backup on the real event, and test the upload/view/download journey on a guest's phone without an organizer account. Don't promise unlimited storage or permanent access.
 - After the wedding: back up the photos, then in `src/config/gallery.ts` set `mode: "archive"` and fill in `archive.url` (Google Drive proposed). The section then shows a link to the archive and no longer loads GuestDrop. Keep the website link stable for printed QR codes, and decide `/gallery` vs `/#gallery` before printing (blocker 7).
-- Well wishes is not assumed to need a backend or data storage; decide its requirements with the owner first. Never put credentials or secrets in client code.
+- Never put credentials or secrets in client code. The Well wishes backend (§9.6) is the only server-side code.
 
 ## 9. Page requirements
 
@@ -249,7 +266,38 @@ Not included: venue details, RSVP or any other copy.
 
 ### 9.6 Well wishes
 
-*Awaiting owner requirements.* No backend or data storage is assumed.
+**Agreed 2026-12-14.** Built in M6. A digital guestbook: guests read each other's wishes and leave their own; new wishes appear immediately, without a reload. Wishes that pass validation and Turnstile are published straight away; there's no admin screen (manage entries in the D1 dashboard if needed).
+
+**Page**
+- Section heading "Well wishes". Below it, a **continuously moving marquee** of wish cards, then a centred **Leave a Wish** button (filled burgundy pill).
+- **Cards:** white, blush border, rounded, fixed width. Message in Raleway (plain text, line breaks kept), visually clamped to about 6 lines; clamped cards get **Read more**, which opens the full wish in a small dialog. The guest's name sits below in the small-heading style.
+- **Marquee:** CSS animation (no JavaScript loop). Two identical halves, each repeating the wishes to at least 8 cards, so the loop has no visible jump; speed about 7 s per card. Pauses on hover and keyboard focus. Loop copies are `aria-hidden` and `inert`, so each wish is announced once and copies can't be tabbed to. Under reduced motion it becomes a still row the visitor scrolls sideways. Bleeds to the content panel's edges with soft faded ends, without page overflow.
+- **States:** placeholder cards while loading; an empty state ("No wishes yet. Be the first to leave Chitom & Ihendu a wish.") instead of invented messages; an error state ("The wishes couldn't load right now.") with **Try again**. *(That copy was written by the coding agent; the owner may change it.)*
+- Wishes are only fetched when the section approaches the viewport.
+
+**Leave a Wish dialog** (native `<dialog>`: focus moves to the name field, focus is trapped, Esc / × / backdrop close it)
+- Fields: **Your name** (max 60 characters) and **Your wish** (max 500, with a live counter). Character counts treat an emoji as one character.
+- A hidden **honeypot** field (`website`) for basic spam filtering.
+- **Turnstile** widget (explicit render, script loaded once); full width when there's room, compact on very narrow phones. Token expiry and errors are handled; the widget resets after every attempt because tokens are single-use. If the site key is missing, the dialog shows a configuration error and sending is disabled; protection is never skipped.
+- Errors appear under the relevant field (and focus moves there); server errors appear as an alert. While sending, the button reads "Sending…" and is disabled, and the dialog can't be closed, so a wish can't be sent twice by accident.
+- On success: "Thank you! Your wish has been added to the guestbook." The new wish is added to the front of the marquee.
+
+**API** (`functions/api/wishes.ts` → `server/wishes.ts`; same origin only, no CORS)
+- `GET /api/wishes` → `{ "wishes": [{ id, name, message, created_at }] }`, the latest 100, newest first.
+- `POST /api/wishes` with `{ name, message, turnstileToken, website }` → `201 { "wish": {…} }`. In order:
+  1. Reject cross-origin requests (403), non-JSON (415), bodies over 4 KB (413), malformed JSON (400).
+  2. Validate on the server with the same rules as the form (`shared/wishRules.ts`): trim, collapse whitespace, remove control and invisible formatting characters (keeping line breaks and emoji joiners), reject empty or too-long values, reject a filled honeypot (400 with field errors).
+  3. **Rate limit:** 5 submissions per IP per 10 minutes (429 with `Retry-After`). Stored in D1 as an HMAC-SHA256 of the IP, keyed with the Turnstile secret, never the raw IP. A single statement checks and records, so parallel requests can't slip past. Rows older than an hour are deleted.
+  4. **Turnstile:** server-side Siteverify with `TURNSTILE_SECRET_KEY`; requires success **and** a hostname matching the request (403 otherwise). Unreachable Siteverify → 502. A missing secret fails closed (500).
+  5. Insert with a prepared statement and return the new wish.
+- Every error response is generic JSON; database errors, stack traces and Turnstile details are never returned. All responses are `no-store`.
+
+**Database** (`migrations/0001_create_wishes.sql`): `wishes` (id, name, message, created_at, with length checks and a `created_at` index) and `rate_limits` (key_hash, created_at, with an index).
+
+**Local development**
+1. Copy `.dev.vars.example` to `.dev.vars` (Cloudflare's always-pass test secret, plus `TURNSTILE_ALLOWED_HOSTNAMES=example.com`, because the test secret reports that hostname). Create `.env.production.local` with the test site key from `.env.example`.
+2. `npm run db:migrate:local` (creates the tables in a local SQLite copy under `.wrangler/`).
+3. `npm run pages:dev`, then open http://localhost:8788. (`npm run dev` doesn't run Functions, so the guestbook can't load there.)
 
 ### 9.7 Support us
 
@@ -289,7 +337,7 @@ Each milestone is handed over with a summary and the commit message below; the o
 | M3 | Wedding Program (§9.3) | Done | `feat: implement wedding program page` | Same pattern as Order Of Service; shared `FlowerListItem` |
 | M4 | Order Of Service (§9.4) | Done | `feat: implement order of service page` | Includes removing the Hymns section |
 | M5 | ~~Hymns~~ | Removed | — | Merged into M4 |
-| M6 | Well wishes (§9.6) | To do | `feat: implement well wishes page` | Awaiting requirements; decide backend needs first |
+| M6 | Well wishes (§9.6) | Done (local) | `feat: implement well wishes guestbook` | Pages Functions + D1 + Turnstile. Live once blockers 12–14 are done and the owner pushes |
 | M7 | Support us (§9.7) | Done | `feat: implement support us page` | Real bank details added 2026-12-13 |
 | M8 | Gallery (§9.8) | Done | `feat: implement gallery page` | GuestDrop embed, lazy-loaded, with fallback link and archive mode |
 | M9 | Polish: integration, responsive and performance fixes | To do | `fix: polish wedding site for production` | After all pages; real content and optimized images in place; Lighthouse run recorded |
@@ -309,13 +357,16 @@ Each milestone is handed over with a summary and the commit message below; the o
 | 2 | **Optimized logo export.** Source is 2000×2000 but displays at about 50px. Export at about 2× display size. If the margin is trimmed, change `w-[165%]` to `w-full` in `Logo.tsx`. | M9 | Open |
 | 3 | Alt text and focal points for the carousel photos | — | Resolved 2026-12-06 (delegated; final) |
 | 4 | Colour palette sign-off | — | Resolved 2026-12-06 |
-| 5 | Requirements for the remaining page (Well wishes) | Before M6 | Open |
+| 5 | Requirements for every page | — | Resolved 2026-12-14 |
 | 6 | Event-specific GuestDrop embed (event ID received 2026-12-13). Still to do before launch: check the plan limits, expiry and downloads, and test uploading from a guest's phone without an organizer account (§8) | Before launch | Partly resolved |
 | 7 | `/gallery` or `/#gallery` for printed QR codes | Before anything is printed | Open |
 | 8 | Domain and Cloudflare Pages hosting confirmation | M10 | Open |
 | 9 | Wedding date, start time, time zone, after-the-moment text | — | Resolved 2026-12-06 |
 | 10 | Real Our Story text to replace the lorem ipsum | — | Resolved 2026-12-13 |
 | 11 | Real bank details to replace the placeholders | — | Resolved 2026-12-13 |
+| 12 | **Public Turnstile site key at build time.** Add `.env.production` containing `VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGuSzbN1E1VYe5s8` (public, safe to commit; `.gitignore` already allows this one file). The coding agent's permissions don't allow creating `.env` files. Without it, the build only gets the key if the dashboard build variable still applies alongside `wrangler.jsonc` (not documented by Cloudflare), and the form would show a configuration error | Before pushing M6 | Open |
+| 13 | **Apply the D1 migration to production:** `npx wrangler login`, then `npx wrangler d1 migrations apply wedding-wishes --remote` (owner approved; the coding agent runs it once Wrangler is logged in). Before pushing, compare dashboard settings with `npx wrangler pages download config theihenduseverafter` so the committed `wrangler.jsonc` doesn't drop anything | Before pushing M6 | Open |
+| 14 | **Production check after pushing:** `TURNSTILE_SECRET_KEY` set as an encrypted secret for Production (and Preview, if preview deploys should accept wishes); the Turnstile widget's hostnames include the live domain(s); then leave one real test wish on the live site and delete it in the D1 dashboard if wanted | After pushing M6 | Open |
 
 ## 13. Progress log
 
@@ -335,8 +386,9 @@ Verification for every milestone: `npm run lint` and `npm run build` pass, plus 
 | 2026-12-13 | M2 | Real Our Story text replaces the lorem ipsum; entries now have an optional heading and a list of paragraphs | |
 | 2026-12-13 | M7 | Real bank details replace the placeholders | Copy button verified with the real number |
 | 2026-12-13 | — | Wedding Program items tidied to title case; Order Of Service moved before Wedding Program (nav and page order) | |
+| 2026-12-14 | M6 | Well wishes guestbook: Pages Function `GET/POST /api/wishes`, D1 migration, server validation, honeypot, D1 rate limit (hashed IPs), Turnstile Siteverify with hostname check; marquee, cards with Read more, Leave a Wish dialog with Turnstile; shared `useNearViewport`/`loadScript` (GuestDrop refactored onto them); `wrangler.jsonc`, `.gitignore` for secrets, Node test runner | 30 unit tests pass. Locally against `wrangler pages dev` and a local D1: valid/invalid/oversized/cross-origin/honeypot requests, the 6th submission → 429, Cloudflare's always-fail test secret → 403, hostname mismatch → 403, UTF-8 and emoji round trip, only hashes stored. 34 browser checks at 1440×900 and 375×812 (marquee loop, pause on hover/focus, reduced motion, Read more, modal keyboard use and validation, Sending… state, new wish appears without reload, loading/empty/error states). GuestDrop and M0 suites still pass. Nothing applied remotely yet (Wrangler not logged in) |
 | 2026-12-14 | M4 | Order of Photography added to Order of Service: 24 groups as a compact numbered list (two columns on tablets) | Checked at 1440×900, 820×1180 and 375×812; no overflow |
 | 2026-12-13 | M8 | `config/gallery.ts`, `GuestDropEmbed` (lazy, single script load, iframe detection, fallback), shared `Divider`; Gallery section with heading, message, embed, closing line; archive mode for after the wedding | Tested against the live GuestDrop service at 1440×900 and 375×812: nothing loads at page start, the script loads once near the section, the iframe fills the column with auto height and no overflow, the deep link works, and blocking GuestDrop shows the fallback link. Uploading was not tested |
 | 2026-12-13 | M3 | `config/weddingProgram.ts` (15 items); shared `FlowerListItem` used by Wedding Program and Order Of Service | Checked at 1440×900, 1024×768, 390×844, 360×740, 844×390; both lists render identically |
 
-**Next:** M6 Well wishes, once requirements are agreed; then M9 polish.
+**Next:** finish blockers 12–14 so the guestbook works in production, then M9 polish.
